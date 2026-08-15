@@ -22,6 +22,6 @@ electronPackager({
   afterCopy: [setLanguages(['en', 'en_GB'])]
 })
 ```
-Note that different platforms have different language/locale identifiers, e.g. Windows has `en-GB` while macOS has `en_GB`. See also [issue #57](https://github.com/barinali/electron-packager-languages/issues/57).
+Note that different platforms use different separators in their locale file names (Windows and Linux use a hyphen, e.g. `en-US.pak`, while macOS uses an underscore, e.g. `en_GB.lproj`). You can supply either form, since locale identifiers are normalized before matching. See also [issue #57](https://github.com/barinali/electron-packager-languages/issues/57).
 
 In order to protect users from accidentally removing all languages from an app, there's an `allowRemovingAll` option that defaults to `false`. It can be overridden like this: `setLanguages(['en', 'en_GB'], { allowRemoveAll: true })`.

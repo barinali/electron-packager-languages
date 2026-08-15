@@ -31,6 +31,10 @@ function getLanguageFileExtension(platform) {
   }
 }
 
+function normalizeLanguage(language) {
+  return language.toLowerCase().replace(/[-_]+/g, '-');
+}
+
 function walkLanguagePaths(dir, platform) {
   const regex = new RegExp(`.(${getLanguageFileExtension(platform)})$`);
   const paths = fs.readdirSync(dir);
@@ -51,9 +55,16 @@ function walkLanguagePaths(dir, platform) {
 module.exports = function setLanguages(languages, { allowRemovingAll = false } = {}) {
   return function electronPackagerLanguages(buildPath, electronVersion, platform, arch, callback) {
     const resourcePath = getLanguageFolderPath(buildPath, platform);
-    const includedLanguages = languages.map(l => `${l}.${getLanguageFileExtension(platform)}`);
+    const fileExtension = `.${getLanguageFileExtension(platform)}`;
+    const includedLanguages = languages.map(normalizeLanguage);
     const languageFolders = walkLanguagePaths(resourcePath, platform);
-    const excludedFolders = languageFolders.filter(langFolder => !includedLanguages.includes(langFolder));
+    const excludedFolders = languageFolders.filter(langFolder => {
+      const language = langFolder.endsWith(fileExtension)
+        ? langFolder.slice(0, -fileExtension.length)
+        : langFolder;
+
+      return !includedLanguages.includes(normalizeLanguage(language));
+    });
 
     if (allowRemovingAll !== true && excludedFolders.length === languageFolders.length) {
       throw new Error('electron-packager-languages: Refusing to remove all languages from the packaged app! Double check the supplied locale identifiers or suppress this error via the "allowRemovingAll" option.');
